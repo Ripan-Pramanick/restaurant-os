@@ -1,0 +1,10 @@
+{
+  "name": "RESTAURANT OS — POS & Billing Terminal",
+  "short_name": "POS Terminal",
+  "description": "Touchscreen POS, Floor Plan, Split Billing & Offline IndexedDB Queue PWA.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111111",
+  "theme_color": "#111111"
+}

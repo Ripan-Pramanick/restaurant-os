@@ -1,0 +1,25 @@
+{
+  "name": "@restaurant-os/payment-engine",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./billing-math": "./src/billing-math.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@restaurant-os/auth": "workspace:*",
+    "@restaurant-os/database": "workspace:*",
+    "@restaurant-os/types": "workspace:*",
+    "@restaurant-os/validation": "workspace:*",
+    "@supabase/supabase-js": "^2.46.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3"
+  }
+}

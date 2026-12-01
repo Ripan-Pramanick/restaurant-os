@@ -1,0 +1,4 @@
+
+> @restaurant-os/web@1.0.0 typecheck D:\Personal Project\restaurant-os\apps\web
+> tsc --noEmit
+

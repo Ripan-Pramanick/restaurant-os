@@ -1,0 +1,4 @@
+
+> @restaurant-os/database@1.0.0 typecheck D:\Personal Project\restaurant-os\packages\database
+> tsc --noEmit
+

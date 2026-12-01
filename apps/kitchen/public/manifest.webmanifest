@@ -1,0 +1,22 @@
+{
+  "name": "RESTAURANT OS — Kitchen Display System",
+  "short_name": "Kitchen KDS",
+  "description": "High-contrast station-routed Kitchen Display System for commercial hospitality.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

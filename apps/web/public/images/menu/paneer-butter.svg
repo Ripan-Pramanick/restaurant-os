@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#2E1810"/>
+      <stop offset="100%" stop-color="#120A07"/>
+    </radialGradient>
+    <radialGradient id="plateGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EA580C" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="255" rx="240" ry="165" fill="url(#plateGlow)"/>
+  
+    <ellipse cx="320" cy="265" rx="185" ry="125" fill="#B45309" filter="url(#shadow)"/>
+    <ellipse cx="320" cy="252" rx="175" ry="112" fill="#EA580C" stroke="#FDBA74" stroke-width="3"/>
+    <ellipse cx="320" cy="252" rx="158" ry="96" fill="#F97316"/>
+    <g fill="#FEF3C7" stroke="#F59E0B" stroke-width="2">
+      <rect x="245" y="210" width="38" height="32" rx="6" transform="rotate(-8 245 210)"/>
+      <rect x="310" y="205" width="40" height="32" rx="6" transform="rotate(6 310 205)"/>
+      <rect x="365" y="232" width="36" height="30" rx="6" transform="rotate(-5 365 232)"/>
+      <rect x="225" y="255" width="38" height="32" rx="6" transform="rotate(10 225 255)"/>
+      <rect x="290" y="252" width="42" height="34" rx="6" transform="rotate(-4 290 252)"/>
+      <rect x="342" y="275" width="38" height="30" rx="6" transform="rotate(8 342 275)"/>
+    </g>
+    <path d="M265 245 Q320 220 370 250 Q330 285 275 268" fill="none" stroke="#FFFBEB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="318" cy="246" r="8" fill="#16A34A"/>
+    <circle cx="328" cy="242" r="6" fill="#22C55E"/>
+  
+</svg>

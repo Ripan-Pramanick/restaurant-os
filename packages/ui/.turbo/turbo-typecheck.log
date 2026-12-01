@@ -1,0 +1,4 @@
+
+> @restaurant-os/ui@1.0.0 typecheck D:\Personal Project\restaurant-os\packages\ui
+> tsc --noEmit
+

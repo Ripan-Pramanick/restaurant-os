@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#271610"/>
+      <stop offset="100%" stop-color="#100907"/>
+    </radialGradient>
+    <radialGradient id="plateGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EA580C" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="255" rx="240" ry="165" fill="url(#plateGlow)"/>
+  
+    <ellipse cx="320" cy="265" rx="185" ry="122" fill="#27272A" stroke="#52525B" stroke-width="4" filter="url(#shadow)"/>
+    <ellipse cx="320" cy="252" rx="165" ry="104" fill="#7C2D12"/>
+    <g fill="#B45309" stroke="#78350F" stroke-width="2">
+      <rect x="245" y="215" width="34" height="28" rx="9"/>
+      <rect x="295" y="208" width="38" height="30" rx="9"/>
+      <rect x="352" y="222" width="34" height="28" rx="9"/>
+      <rect x="235" y="255" width="36" height="28" rx="9"/>
+      <rect x="288" y="250" width="40" height="30" rx="9"/>
+      <rect x="342" y="262" width="36" height="28" rx="9"/>
+    </g>
+    <g fill="#FDE68A">
+      <ellipse cx="282" cy="238" rx="7" ry="4.5" transform="rotate(20 282 238)"/>
+      <ellipse cx="338" cy="245" rx="7" ry="4.5" transform="rotate(-15 338 245)"/>
+      <ellipse cx="275" cy="278" rx="7" ry="4.5" transform="rotate(35 275 278)"/>
+      <ellipse cx="332" cy="285" rx="7" ry="4.5" transform="rotate(-25 332 285)"/>
+    </g>
+    <path d="M260 225 Q275 212 292 222" fill="none" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+    <path d="M345 250 Q365 240 380 255" fill="none" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="310" cy="242" r="4.5" fill="#22C55E"/><circle cx="322" cy="268" r="4.5" fill="#22C55E"/>
+  
+</svg>

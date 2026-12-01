@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0F2922"/>
+      <stop offset="100%" stop-color="#071310"/>
+    </radialGradient>
+    <radialGradient id="plateGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="255" rx="240" ry="165" fill="url(#plateGlow)"/>
+  
+    <ellipse cx="320" cy="395" rx="75" ry="18" fill="#000000" opacity="0.45"/>
+    <line x1="345" y1="95" x2="310" y2="290" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+    <path d="M255 140 L385 140 L368 385 C367 393, 360 398, 352 398 L288 398 C280 398, 273 393, 272 385 Z" fill="#ECFDF5" fill-opacity="0.18" stroke="#A7F3D0" stroke-width="3" filter="url(#shadow)"/>
+    <path d="M262 185 L378 185 L365 382 L275 382 Z" fill="#34D399" fill-opacity="0.35"/>
+    <rect x="282" y="210" width="32" height="32" rx="6" fill="#FFFFFF" fill-opacity="0.45" transform="rotate(12 282 210)"/>
+    <rect x="324" y="225" width="32" height="32" rx="6" fill="#FFFFFF" fill-opacity="0.4" transform="rotate(-10 324 225)"/>
+    <rect x="292" y="275" width="34" height="34" rx="6" fill="#FFFFFF" fill-opacity="0.42" transform="rotate(-14 292 275)"/>
+    <circle cx="332" cy="305" r="24" fill="#65A30D" stroke="#BEF264" stroke-width="3"/>
+    <circle cx="295" cy="340" r="22" fill="#65A30D" stroke="#BEF264" stroke-width="3"/>
+    <ellipse cx="305" cy="195" rx="18" ry="9" fill="#15803D" transform="rotate(-25 305 195)"/>
+    <ellipse cx="342" cy="200" rx="18" ry="9" fill="#16A34A" transform="rotate(20 342 200)"/>
+    <circle cx="315" cy="255" r="3" fill="#FFFFFF"/><circle cx="335" cy="268" r="2.5" fill="#FFFFFF"/><circle cx="300" cy="312" r="3" fill="#FFFFFF"/>
+  
+</svg>
