@@ -104,6 +104,7 @@ export async function createCategoryAction(input: {
   nameEn: string;
   nameBn?: string;
   nameHi?: string;
+  imageUrl?: string;
 }): Promise<ActionResponse<{ categoryId: UUID }>> {
   try {
     const { supabase, ctx } = await getServerSupabaseAndContext();
@@ -116,7 +117,8 @@ export async function createCategoryAction(input: {
     });
 
     if (input.imageUrl && result && typeof result === 'object') {
-      const createdId = (result as { itemId?: string; id?: string }).itemId ?? (result as { id?: string }).id;
+      const createdId =
+        (result as { itemId?: string; id?: string }).itemId ?? (result as { id?: string }).id;
       if (createdId) {
         await supabase
           .from('menu_items')

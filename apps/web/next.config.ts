@@ -12,7 +12,7 @@ const nextConfig = {
     '@restaurant-os/ui',
     '@restaurant-os/validation',
   ],
-  webpack: (config, { isServer }) => {
+  webpack: (config: Record<string, any>, { isServer }: { isServer: boolean }) => {
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
