@@ -6,3 +6,6 @@ out/
 *.tsbuildinfo
 .turbo/
 supabase/.temp/
+
+whatsapp-bot/.wwebjs_auth/
+whatsapp-bot/.wwebjs_cache/

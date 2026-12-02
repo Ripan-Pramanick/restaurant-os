@@ -73,9 +73,7 @@ export default async function AdminLayout({
         <div className="space-y-6">
           {/* Brand Header */}
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold font-display text-lg font-bold text-obsidian">
-              R
-            </div>
+            <div className="flex shrink-0 items-center justify-center overflow-hidden font-display text-lg font-bold text-obsidian h-14 w-14 shrink-0"><img src="/logo.webp" alt="Logo" className="h-full w-full object-contain" /></div>
             <div className="min-w-0">
               <p className="truncate font-display text-sm font-bold tracking-tight text-white">
                 {ctx.tenantName}

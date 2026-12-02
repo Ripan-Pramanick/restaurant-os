@@ -6,6 +6,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' });
 
 export const metadata: Metadata = {
+    icons: { icon: '/logo.webp', apple: '/logo.webp' },
   title: 'RESTAURANT OS',
   description: 'Multi-Tenant Hospitality ERP, QR Ordering, POS & KDS',
 };

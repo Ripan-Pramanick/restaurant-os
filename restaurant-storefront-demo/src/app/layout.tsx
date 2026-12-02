@@ -17,6 +17,7 @@ const sansFont = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+    icons: { icon: '/logo.webp', apple: '/logo.webp' },
   title: 'The Bistro Lounge — Restaurant & Cafe Storefront Demo',
   description:
     'A warm, editorial restaurant storefront homepage featuring seasonal cuisine, signature dishes, and table reservation preview.',

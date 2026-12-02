@@ -2,7 +2,7 @@
   "name": "@restaurant-os/pos",
   "version": "1.0.0",
   "private": true,
-"scripts": {
+  "scripts": {
     "dev": "cmd /c \"next dev -p 3001\"",
     "build": "next build",
     "start": "next start -p 3001",
@@ -22,6 +22,7 @@
     "@supabase/ssr": "^0.5.2",
     "lucide-react": "^0.460.0",
     "next": "^15.1.0",
+    "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

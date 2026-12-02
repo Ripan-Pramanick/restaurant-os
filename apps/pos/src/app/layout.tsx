@@ -6,6 +6,7 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', displa
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
+    icons: { icon: '/logo.webp', apple: '/logo.webp' },
   title: 'RESTAURANT OS — POS & Billing Terminal',
   description: 'Touchscreen POS, Floor Plan Management, Split Billing & Offline Queue PWA',
 };
