@@ -208,22 +208,19 @@ export function PosTerminalClient({
 
         async function pollWaQr() {
             try {
-                const res = await fetch(`${botUrl}/qr`, { cache: 'no-store' });
+                const res = await fetch(`${botUrl}/status`, { cache: 'no-store' });
                 if (!res.ok || cancelled) return;
-                const data = (await res.json()) as {
-                    ready?: boolean;
-                    qrDataUrl?: string | null;
-                };
+                const data = (await res.json()) as { ready?: boolean; connected?: boolean; status?: string; qrDataUrl?: string | null; qr?: string | null; qrCode?: string | null; };
 
                 if (cancelled) return;
-                if (data.ready) {
+                if (data.ready || data.connected || data.status === 'connected') {
                     setWaConnected(true);
                     setWaLinkQrDataUrl(null);
                     setShowWaLinkModal(false);
                     setFeedback('WhatsApp linked successfully! Customer bills will now auto-send.');
-                } else if (data.qrDataUrl) {
+                } else if ((data.qrDataUrl || data.qr || data.qrCode)) {
                     setWaConnected(false);
-                    setWaLinkQrDataUrl(data.qrDataUrl);
+                    setWaLinkQrDataUrl(data.qrDataUrl || data.qr || data.qrCode || null);
                     setWaStatusText('Phone-e WhatsApp -> Linked Devices diye QR scan korun');
                 } else {
                     setWaStatusText('Generating WhatsApp QR... 3 second opekkha korun');

@@ -144,6 +144,7 @@ app.get('/', (_req, res) => {
         ok: true,
         service: 'restaurant-os-whatsapp-bot',
         status: botStatus,
+        ready: botStatus === 'connected',
         connected: botStatus === 'connected',
         phone: connectedPhone,
     });
@@ -163,6 +164,7 @@ app.get('/status', (_req, res) => {
         status: botStatus,
         connected: botStatus === 'connected',
         qr: qrDataUrl,
+        qrDataUrl: qrDataUrl,
         qrCode: qrDataUrl,
         phone: connectedPhone,
         error: lastError,
