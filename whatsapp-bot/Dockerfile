@@ -2,7 +2,13 @@ FROM node:20-slim
 
 RUN apt-get update && apt-get install -y \
     chromium \
-    fonts-ipafont-gothic fonts-wqy-zenhei fonts-thai-tlwg fonts-kacst fonts-freefont-ttf libxss1 \
+    fonts-liberation \
+    libnss3 \
+    libatk-bridge2.0-0 \
+    libdrm2 \
+    libxkbcommon0 \
+    libgbm1 \
+    libasound2 \
     --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
@@ -14,5 +20,5 @@ COPY package*.json ./
 RUN npm install --omit=dev
 COPY . .
 
-EXPOSE 4001
+EXPOSE 8000
 CMD ["node", "index.js"]

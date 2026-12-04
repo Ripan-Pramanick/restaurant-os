@@ -9,10 +9,13 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 
-const PORT = process.env.PORT || 4001;
-const AUTH_DIR = path.join(__dirname, '.wwebjs_auth');
+const PORT = process.env.PORT || 8000;
+const AUTH_DIR =
+    process.platform === 'linux'
+        ? '/tmp/.wwebjs_auth'
+        : path.join(__dirname, '.wwebjs_auth');
 
-let botStatus = 'initializing'; // initializing | qr | authenticating | connected | disconnected
+let botStatus = 'initializing';
 let qrDataUrl = null;
 let connectedPhone = null;
 let lastError = null;
@@ -54,7 +57,7 @@ function createWhatsAppClient() {
                 '--disable-sync',
                 '--mute-audio',
                 '--renderer-process-limit=1',
-                '--js-flags=--max-old-space-size=200',
+                '--js-flags=--max-old-space-size=220',
             ],
         },
     });
@@ -87,7 +90,7 @@ function createWhatsAppClient() {
                 connectedPhone = client.info?.wid?.user || connectedPhone;
                 console.log('[WhatsApp Bot] Promoted authenticated session to connected');
             }
-        }, 18000);
+        }, 12000);
     });
 
     client.on('ready', () => {
@@ -134,6 +137,16 @@ let waClient = createWhatsAppClient();
 waClient.initialize().catch((err) => {
     lastError = String(err?.message || err);
     console.error('[WhatsApp Bot] Init error:', lastError);
+});
+
+app.get('/', (_req, res) => {
+    res.json({
+        ok: true,
+        service: 'restaurant-os-whatsapp-bot',
+        status: botStatus,
+        connected: botStatus === 'connected',
+        phone: connectedPhone,
+    });
 });
 
 app.get('/health', (_req, res) => {
@@ -213,6 +226,6 @@ app.post('/send-bill', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`[WhatsApp Bot] Listening on port ${PORT}`);
 });
