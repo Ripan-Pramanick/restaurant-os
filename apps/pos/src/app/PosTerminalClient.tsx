@@ -187,8 +187,8 @@ export function PosTerminalClient({
             try {
                 const res = await fetch(`${botUrl}/health`, { cache: 'no-store' });
                 if (!res.ok || !active) return;
-                const data = (await res.json()) as { ready?: boolean };
-                if (active) setWaConnected(Boolean(data.ready));
+                const data = (await res.json()) as { ready?: boolean; connected?: boolean };
+                if (active) setWaConnected(Boolean(data.ready || data.connected));
             } catch {
                 if (active) setWaConnected(false);
             }
@@ -355,6 +355,7 @@ export function PosTerminalClient({
     }, []);
 
     const selectedTable = tables.find((t) => t.id === selectedTableId);
+    const settledCutoffBySessionRef = React.useRef<Record<string, string>>({});
 
     const loadActiveSessionItems = React.useCallback(
         async (sessionId: UUID | null | undefined) => {
@@ -367,11 +368,41 @@ export function PosTerminalClient({
                 const supabase = createSupabaseBrowserClient();
                 const { data: ordersData } = await supabase
                     .from('orders')
-                    .select('id, subtotal_paise, tax_paise, discount_paise, status')
+                    .select('id, subtotal_paise, tax_paise, discount_paise, status, created_at')
                     .eq('table_session_id', sessionId)
-                    .neq('status', 'cancelled');
+                    .neq('status', 'cancelled')
+                    .neq('status', 'completed');
 
-                if (!ordersData || ordersData.length === 0) {
+                let latestPaidIso = settledCutoffBySessionRef.current[sessionId] ?? '';
+                try {
+                    const { data: paidInvoices } = await supabase
+                        .from('invoices')
+                        .select('created_at')
+                        .eq('table_session_id', sessionId)
+                        .eq('payment_status', 'paid')
+                        .order('created_at', { ascending: false })
+                        .limit(1);
+                    const dbPaidIso = String(
+                        (paidInvoices?.[0] as Record<string, unknown> | undefined)?.created_at ?? ''
+                    );
+                    if (dbPaidIso && dbPaidIso > latestPaidIso) {
+                        latestPaidIso = dbPaidIso;
+                    }
+                } catch {
+                    // Ignore if invoices query is restricted
+                }
+
+                const activeOrders = ((ordersData ?? []) as Array<Record<string, unknown>>).filter(
+                    (ord) => {
+                        const createdAt = String(ord.created_at ?? '');
+                        if (latestPaidIso && createdAt && createdAt <= latestPaidIso) {
+                            return false;
+                        }
+                        return true;
+                    }
+                );
+
+                if (activeOrders.length === 0) {
                     setSessionItems([]);
                     setSessionTotals({ subtotalPaise: 0, taxPaise: 0, discountPaise: 0 });
                     return;
@@ -382,7 +413,7 @@ export function PosTerminalClient({
                 let discSum = 0;
                 const orderIds: string[] = [];
 
-                for (const ord of ordersData as Array<Record<string, unknown>>) {
+                for (const ord of activeOrders) {
                     if (typeof ord.id === 'string') orderIds.push(ord.id);
                     subSum += Number(ord.subtotal_paise ?? 0);
                     taxSum += Number(ord.tax_paise ?? 0);
@@ -510,11 +541,16 @@ export function PosTerminalClient({
                 ? `Table ${selectedTable.tableNumber}`
                 : channel.toUpperCase();
 
-        const previousItems = sessionItems.map((si) => ({
-            name: si.name,
-            quantity: si.quantity,
-            lineTotalPaise: si.lineTotalPaise,
-        }));
+        const hasUnpaidRunningSession =
+            channel === 'pos_dine_in' && activeSessionRunningPaise > 0;
+
+        const previousItems = hasUnpaidRunningSession
+            ? sessionItems.map((si) => ({
+                  name: si.name,
+                  quantity: si.quantity,
+                  lineTotalPaise: si.lineTotalPaise,
+              }))
+            : [];
 
         if (cart.length > 0) {
             const newCartItems = cart.map((c) => ({
@@ -524,7 +560,7 @@ export function PosTerminalClient({
             }));
 
             const items = [...previousItems, ...newCartItems];
-            if (items.length === 0 && activeSessionRunningPaise > 0) {
+            if (items.length === 0 && hasUnpaidRunningSession) {
                 items.push({
                     name: 'Table Order Items',
                     quantity: 1,
@@ -532,10 +568,15 @@ export function PosTerminalClient({
                 });
             }
 
-            const prevSub =
-                sessionItems.length > 0 ? sessionTotals.subtotalPaise : activeSessionRunningPaise;
-            const prevTax = sessionItems.length > 0 ? sessionTotals.taxPaise : 0;
-            const prevDisc = sessionItems.length > 0 ? sessionTotals.discountPaise : 0;
+            const prevSub = hasUnpaidRunningSession
+                ? sessionItems.length > 0
+                    ? sessionTotals.subtotalPaise
+                    : activeSessionRunningPaise
+                : 0;
+            const prevTax =
+                hasUnpaidRunningSession && sessionItems.length > 0 ? sessionTotals.taxPaise : 0;
+            const prevDisc =
+                hasUnpaidRunningSession && sessionItems.length > 0 ? sessionTotals.discountPaise : 0;
 
             const totalSub = prevSub + cartSubtotalPaise;
             const totalTax = prevTax + cartTaxPaise;
@@ -739,6 +780,11 @@ export function PosTerminalClient({
             paymentMethodLabel: effectiveMethod.toUpperCase(),
         };
         setLastSettledInvoice(settledSnapshot);
+        if (sessionIdToBill) {
+            settledCutoffBySessionRef.current[sessionIdToBill] = new Date().toISOString();
+        }
+        setSessionItems([]);
+        setSessionTotals({ subtotalPaise: 0, taxPaise: 0, discountPaise: 0 });
 
         const changeNote =
             settleRes.data.change_returned_paise > 0
