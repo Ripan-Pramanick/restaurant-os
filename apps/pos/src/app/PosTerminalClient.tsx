@@ -147,7 +147,7 @@ export function PosTerminalClient({
     const [waConnected, setWaConnected] = React.useState(false);
     const [showWaLinkModal, setShowWaLinkModal] = React.useState(false);
     const [waLinkQrDataUrl, setWaLinkQrDataUrl] = React.useState<string | null>(null);
-    const [waStatusText, setWaStatusText] = React.useState('Checking WhatsApp service...');
+    const [waStatusText, setWaStatusText] = React.useState('Connecting to WhatsApp Bot (Render wake-up takes ~30s)...');
 
     const [isPriority, setIsPriority] = React.useState(false);
     const [discountRupees, setDiscountRupees] = React.useState('0');
