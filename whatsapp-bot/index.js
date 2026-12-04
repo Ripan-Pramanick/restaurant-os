@@ -1,189 +1,218 @@
-const fs = require('fs');
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
+const fs = require('fs');
+const path = require('path');
 const QRCode = require('qrcode');
 const { Client, LocalAuth, MessageMedia } = require('whatsapp-web.js');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '15mb' }));
 
-let isReady = false;
-let latestQrDataUrl = null;
+const PORT = process.env.PORT || 4001;
+const AUTH_DIR = path.join(__dirname, '.wwebjs_auth');
 
-function resolveChromeExecutable() {
-    if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+let botStatus = 'initializing'; // initializing | qr | authenticating | connected | disconnected
+let qrDataUrl = null;
+let connectedPhone = null;
+let lastError = null;
+let readyFallbackTimer = null;
+
+function resolveChromiumPath() {
+    if (process.env.PUPPETEER_EXECUTABLE_PATH && fs.existsSync(process.env.PUPPETEER_EXECUTABLE_PATH)) {
         return process.env.PUPPETEER_EXECUTABLE_PATH;
     }
-    if (process.platform === 'win32') {
-        const candidates = [
-            'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-            'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-            process.env.LOCALAPPDATA
-                ? path.join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe')
-                : null,
-            'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-            'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-        ].filter(Boolean);
+    const candidates = [
+        '/usr/bin/chromium',
+        '/usr/bin/chromium-browser',
+        '/usr/bin/google-chrome',
+        'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    ];
+    return candidates.find((p) => fs.existsSync(p));
+}
 
-        for (const p of candidates) {
-            if (fs.existsSync(p)) return p;
+function createWhatsAppClient() {
+    const executablePath = resolveChromiumPath();
+    const client = new Client({
+        authStrategy: new LocalAuth({ dataPath: AUTH_DIR }),
+        puppeteer: {
+            headless: true,
+            ...(executablePath ? { executablePath } : {}),
+            args: [
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
+                '--disable-accelerated-2d-canvas',
+                '--no-first-run',
+                '--no-zygote',
+                '--disable-gpu',
+                '--disable-extensions',
+                '--disable-software-rasterizer',
+                '--disable-background-networking',
+                '--disable-default-apps',
+                '--disable-sync',
+                '--mute-audio',
+                '--renderer-process-limit=1',
+                '--js-flags=--max-old-space-size=200',
+            ],
+        },
+    });
+
+    client.on('qr', async (qr) => {
+        if (readyFallbackTimer) {
+            clearTimeout(readyFallbackTimer);
+            readyFallbackTimer = null;
         }
-    }
-    return undefined;
+        botStatus = 'qr';
+        lastError = null;
+        try {
+            qrDataUrl = await QRCode.toDataURL(qr, { width: 280, margin: 1 });
+        } catch (err) {
+            lastError = String(err?.message || err);
+        }
+        console.log('[WhatsApp Bot] Fresh QR generated');
+    });
+
+    client.on('authenticated', () => {
+        botStatus = 'authenticating';
+        qrDataUrl = null;
+        lastError = null;
+        console.log('[WhatsApp Bot] QR scanned & authenticated, syncing session...');
+
+        if (readyFallbackTimer) clearTimeout(readyFallbackTimer);
+        readyFallbackTimer = setTimeout(() => {
+            if (botStatus === 'authenticating') {
+                botStatus = 'connected';
+                connectedPhone = client.info?.wid?.user || connectedPhone;
+                console.log('[WhatsApp Bot] Promoted authenticated session to connected');
+            }
+        }, 18000);
+    });
+
+    client.on('ready', () => {
+        if (readyFallbackTimer) {
+            clearTimeout(readyFallbackTimer);
+            readyFallbackTimer = null;
+        }
+        botStatus = 'connected';
+        qrDataUrl = null;
+        lastError = null;
+        connectedPhone = client.info?.wid?.user || null;
+        console.log('[WhatsApp Bot] Ready & Connected:', connectedPhone || 'active');
+    });
+
+    client.on('auth_failure', (msg) => {
+        botStatus = 'disconnected';
+        qrDataUrl = null;
+        lastError = msg || 'Authentication failed';
+        console.error('[WhatsApp Bot] Auth failure:', lastError);
+    });
+
+    client.on('disconnected', (reason) => {
+        if (readyFallbackTimer) {
+            clearTimeout(readyFallbackTimer);
+            readyFallbackTimer = null;
+        }
+        botStatus = 'disconnected';
+        qrDataUrl = null;
+        connectedPhone = null;
+        lastError = String(reason || 'Disconnected');
+        console.warn('[WhatsApp Bot] Disconnected:', lastError);
+        setTimeout(() => {
+            botStatus = 'initializing';
+            client.initialize().catch((e) => {
+                lastError = String(e?.message || e);
+            });
+        }, 3000);
+    });
+
+    return client;
 }
 
-const puppeteerConfig = {
-    headless: true,
-    args: [
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-accelerated-2d-canvas',
-            '--no-first-run',
-            '--no-zygote',
-            '--disable-gpu',
-            '--disable-extensions',
-            '--disable-software-rasterizer',
-            '--mute-audio',
-            '--js-flags=--max-old-space-size=256'
-        ],
-};
-
-const executablePath = resolveChromeExecutable();
-if (executablePath) {
-    puppeteerConfig.executablePath = executablePath;
-}
-
-const client = new Client({
-    authStrategy: new LocalAuth({ dataPath: './.wwebjs_auth' }),
-    puppeteer: puppeteerConfig,
+let waClient = createWhatsAppClient();
+waClient.initialize().catch((err) => {
+    lastError = String(err?.message || err);
+    console.error('[WhatsApp Bot] Init error:', lastError);
 });
-
-client.on('qr', async (qr) => {
-    isReady = false;
-    try {
-        latestQrDataUrl = await QRCode.toDataURL(qr, { width: 280, margin: 2 });
-        console.log('[WhatsApp Bot] New QR generated. Scan from POS header -> Link WhatsApp.');
-    } catch (err) {
-        console.error('[WhatsApp Bot] QR generation error:', err);
-    }
-});
-
-client.on('ready', () => {
-    isReady = true;
-    latestQrDataUrl = null;
-    console.log('[WhatsApp Bot] Connected & Ready!');
-});
-
-client.on('disconnected', (reason) => {
-    isReady = false;
-    console.log('[WhatsApp Bot] Disconnected:', reason);
-});
-
-function normalizeIndianPhone(raw) {
-    const digits = String(raw || '').replace(/\D/g, '');
-    if (digits.length === 10) return `91${digits}`;
-    if (digits.length === 12 && digits.startsWith('91')) return digits;
-    return digits.length >= 10 ? digits : null;
-}
 
 app.get('/health', (_req, res) => {
-    res.json({ ok: true, ready: isReady, hasQr: Boolean(latestQrDataUrl) });
+    res.json({
+        ok: true,
+        status: botStatus,
+        connected: botStatus === 'connected',
+        phone: connectedPhone,
+    });
 });
 
-app.get('/qr', (_req, res) => {
+app.get('/status', (_req, res) => {
     res.json({
-        ready: isReady,
-        qrDataUrl: isReady ? null : latestQrDataUrl,
+        status: botStatus,
+        connected: botStatus === 'connected',
+        qr: qrDataUrl,
+        qrCode: qrDataUrl,
+        phone: connectedPhone,
+        error: lastError,
     });
+});
+
+app.post('/reset', async (_req, res) => {
+    try {
+        try {
+            await waClient.destroy();
+        } catch {}
+        fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+        botStatus = 'initializing';
+        qrDataUrl = null;
+        connectedPhone = null;
+        lastError = null;
+        waClient = createWhatsAppClient();
+        waClient.initialize().catch((e) => {
+            lastError = String(e?.message || e);
+        });
+        res.json({ ok: true, status: botStatus });
+    } catch (err) {
+        res.status(500).json({ ok: false, error: String(err?.message || err) });
+    }
 });
 
 app.post('/send-bill', async (req, res) => {
     try {
-        if (!isReady) {
+        if (botStatus !== 'connected') {
             return res.status(503).json({
-                error: 'WhatsApp link kora nei. POS header theke Link WhatsApp click kore QR scan korun.',
+                ok: false,
+                error: `WhatsApp not connected (current status: ${botStatus})`,
             });
         }
 
-        const {
-            phone,
-            invoiceNumber,
-            restaurantName,
-            branchName,
-            tableLabel,
-            items = [],
-            subtotal,
-            discount,
-            tax,
-            grandTotal,
-            paymentMethod,
-            pdfBase64,
-        } = req.body;
-
-        const formattedPhone = normalizeIndianPhone(phone);
-        if (!formattedPhone) {
-            return res.status(400).json({ error: 'Invalid customer phone number.' });
+        const rawPhone = String(req.body?.phone || req.body?.to || '').replace(/\D/g, '');
+        if (rawPhone.length < 10) {
+            return res.status(400).json({ ok: false, error: 'Invalid phone number' });
+        }
+        const normalizedPhone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+        const numberId = await waClient.getNumberId(normalizedPhone);
+        if (!numberId) {
+            return res.status(404).json({ ok: false, error: 'Number is not registered on WhatsApp' });
         }
 
-        const chatId = `${formattedPhone}@c.us`;
-        const isRegistered = await client.isRegisteredUser(chatId);
-        if (!isRegistered) {
-            return res.status(404).json({ error: 'Ei number-e WhatsApp account nei.' });
-        }
-
-        const rs = '\u20B9';
-        const receiptIcon = '\u{1F9FE}';
-        const pinIcon = '\u{1F4CD}';
-        const checkIcon = '\u2705';
-
-        const itemLines = items
-            .map((it) => `• ${it.name} x${it.quantity} — ${rs}${(it.lineTotalPaise / 100).toFixed(2)}`)
-            .join('\n');
-
-        const messageText = [
-            `*${restaurantName}* (${branchName})`,
-            `${receiptIcon} *E-BILL: ${invoiceNumber}*`,
-            `${pinIcon} ${tableLabel} | Paid via *${paymentMethod}* ${checkIcon}`,
-            `--------------------------------`,
-            itemLines,
-            `--------------------------------`,
-            `Subtotal: ${rs}${(subtotal / 100).toFixed(2)}`,
-            discount > 0 ? `Discount: -${rs}${(discount / 100).toFixed(2)}` : null,
-            `GST: ${rs}${(tax / 100).toFixed(2)}`,
-            `*GRAND TOTAL: ${rs}${(grandTotal / 100).toFixed(2)}*`,
-            ``,
-            `Your GST Tax Invoice PDF is attached below.`,
-            `Thank you for dining with us!`,
-        ]
-            .filter(Boolean)
-            .join('\n');
-
-        await client.sendMessage(chatId, messageText);
+        const text = String(req.body?.message || req.body?.caption || 'Thank you for dining with us!');
+        const pdfBase64 = req.body?.pdfBase64;
+        const fileName = String(req.body?.fileName || req.body?.filename || 'Tax-Invoice.pdf');
 
         if (pdfBase64) {
-            const media = new MessageMedia(
-                'application/pdf',
-                pdfBase64,
-                `${invoiceNumber}.pdf`
-            );
-            await client.sendMessage(chatId, media, {
-                caption: `GST Tax Invoice (${invoiceNumber})`,
-            });
+            const media = new MessageMedia('application/pdf', pdfBase64, fileName);
+            await waClient.sendMessage(numberId._serialized, media, { caption: text });
+        } else {
+            await waClient.sendMessage(numberId._serialized, text);
         }
 
-        return res.json({ sent: true, to: formattedPhone });
+        res.json({ ok: true, to: numberId._serialized });
     } catch (err) {
         console.error('[WhatsApp Bot] Send error:', err);
-        return res.status(500).json({ error: 'WhatsApp message pathate somossa hoyeche.' });
+        res.status(500).json({ ok: false, error: String(err?.message || err) });
     }
 });
 
-client.initialize();
-
-const PORT = Number(process.env.PORT || 4001);
 app.listen(PORT, () => {
     console.log(`[WhatsApp Bot] Listening on port ${PORT}`);
 });
