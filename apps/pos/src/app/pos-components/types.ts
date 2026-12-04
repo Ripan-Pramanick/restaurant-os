@@ -82,7 +82,7 @@ export function loadRazorpayCheckoutScript(): Promise<boolean> {
 }
 
 export function getWhatsAppBotUrl(): string {
-    return (process.env.NEXT_PUBLIC_WHATSAPP_BOT_URL ?? 'http://localhost:4001')
+    return ((process.env.NEXT_PUBLIC_WHATSAPP_BOT_URL || 'https://restaurant-os-whatsapp-bot.onrender.com'))
         .trim()
         .replace(/\/+$/, '');
 }
